@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shoes Order Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #243b55;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 10px;
+            display: inline-block;
+            width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            background: #243b55;
+            color: white;
+            padding: 8px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background: #141e30;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Shoes Order System</h2>
+</header>
+
+<div class="container">
+    <h3>Available Shoes</h3>
+    <div id="shoesList"></div>
+</div>
+
+<script>
+
+async function loadShoes() {
+
+    const shoesList = document.getElementById("shoesList");
+
+    shoesList.innerHTML = "<p>Loading shoes...</p>";
+
+    try {
+
+        const response = await fetch("http://localhost:3000/shoes");
+
+        if (!response.ok) {
+            throw new Error("Server Error");
+        }
+
+        const shoes = await response.json();
+
+        if (shoes.length === 0) {
+            shoesList.innerHTML = "<p>No shoes available.</p>";
+            return;
+        }
+
+        let html = "";
+
+        shoes.forEach(shoe => {
+
+            html += `
+                <div class="card">
+                    <h4>${shoe.name}</h4>
+
+                    <p><b>Price:</b> ₹${shoe.price}</p>
+
+                    <button 
+                        class="btn"
+                        id="btn-${shoe.id}"
+                        onclick="orderShoes(${shoe.id}, '${shoe.name}')">
+
+                        Order Now
+
+                    </button>
+                </div>
+            `;
+        });
+
+        shoesList.innerHTML = html;
+
+    } catch (error) {
+
+        console.error(error);
+
+        shoesList.innerHTML =
+            "<p style='color:red;'>Unable to load shoes. Check server connection.</p>";
+    }
+}
+
+
+function orderShoes(id, name) {
+
+    const confirmOrder = confirm(
+        `Do you want to order ${name}?`
+    );
+
+    if (confirmOrder) {
+
+        alert(`Order placed successfully for ${name}`);
+
+        const button = document.getElementById(`btn-${id}`);
+
+        button.innerText = "Ordered";
+        button.disabled = true;
+        button.style.background = "gray";
+    }
+}
+
+loadShoes();
+
+</script>
+
+</body>
+</html>
